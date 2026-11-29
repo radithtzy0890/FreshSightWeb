@@ -2,37 +2,33 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BarChart3, Cpu, Database, Layers, ShieldCheck, Zap } from 'lucide-react';
 
-// Verified metrics directly from backend/tools/web_vs_journal_comparison.json
-// and backend/tools/orange_recalibration_metrics.json for active model mobilenetv3small_external_green_v2
+// Verified metrics directly from backend/tools/revisi_green_metrics.json
+// for active model mobilenetv3small_revisi_green (trained on strict 0-flip-leakage split)
 const METRICS = [
-  { label: 'Test internal (918 citra)', value: '98,58%', note: 'Macro-F1 0,9799 · 13 error (6 kelas)' },
-  { label: 'Eksternal kanonik (344)', value: '98,55%', note: 'Macro-F1 0,9852 · 5 error (apel & pisang)' },
-  { label: 'Mendeley Orange (400)', value: '97,75%', note: '6-kelas · biner segar/busuk 98,00%' },
-  { label: 'Foto liar Wikimedia (16)', value: '68,75%', note: '11/16 benar (sanity check, sampel kecil)' },
+  { label: 'Test internal ketat (1.259)', value: '98,73%', note: 'Macro-F1 0,9669 · 16 error (0 flip-leak)' },
+  { label: 'Eksternal kanonik (344)', value: '97,38%', note: 'Macro-F1 0,9733 · 9 error (apel & pisang)' },
+  { label: 'Jeruk eksternal (540)', value: '100,0%', note: 'Holdout 5 folder (hijau, segar, busuk, cacat)' },
+  { label: 'Foto liar Wikimedia (16)', value: '81,25%', note: '13/16 benar (naik dari 11/16 pada v2)' },
 ];
 
 const CLASSES = [
-  { name: 'Apel Segar', code: 'fresh_apple', support: 237 },
-  { name: 'Apel Busuk', code: 'rotten_apple', support: 26 },
-  { name: 'Pisang Segar', code: 'fresh_banana', support: 316 },
-  { name: 'Pisang Busuk', code: 'rotten_banana', support: 113 },
-  { name: 'Jeruk Segar', code: 'fresh_orange', support: 177 },
-  { name: 'Jeruk Busuk', code: 'rotten_orange', support: 49 },
+  { name: 'Apel Segar', code: 'fresh_apple', support: 368 },
+  { name: 'Apel Busuk', code: 'rotten_apple', support: 25 },
+  { name: 'Pisang Segar', code: 'fresh_banana', support: 339 },
+  { name: 'Pisang Busuk', code: 'rotten_banana', support: 193 },
+  { name: 'Jeruk Segar', code: 'fresh_orange', support: 289 },
+  { name: 'Jeruk Busuk', code: 'rotten_orange', support: 45 },
 ];
 
 const EVALUATION = [
-  ['Test internal (918 citra, 6 kelas)', '98,58%'],
-  ['Test eksternal kanonik (344 citra, 3 kelas hadir)', '98,55%'],
-  ['Mendeley Orange lintas-domain (400 citra, 6 kelas)', '97,75%'],
-  ['Green orange holdout (600 citra)', '99,83%'],
-  ['Fresh orange eksternal holdout (200 citra)', '94,00%'],
-  ['Rotten orange eksternal holdout (200 citra)', '100,0%'],
-  ['Blackspot orange holdout (200 citra)', '100,0%'],
-  ['Canker orange holdout (200 citra)', '98,00%'],
-  ['AFQC apple fresh holdout (209 citra)', '98,56%'],
-  ['AFQC apple rotten holdout (209 citra)', '98,56%'],
-  ['Banana overripe holdout (239 citra)', '100,0%'],
-  ['Wikimedia foto liar (16 citra, sanity check)', '68,75% (11/16)'],
+  ['Test internal ketat (1.259 citra, 0 flip-leak)', '98,73%'],
+  ['Test eksternal kanonik (344 citra, 3 kelas hadir)', '97,38%'],
+  ['Green orange holdout (180 citra)', '100,0%'],
+  ['Fresh orange eksternal holdout (90 citra)', '100,0%'],
+  ['Rotten orange eksternal holdout (90 citra)', '100,0%'],
+  ['Blackspot orange holdout (90 citra)', '100,0%'],
+  ['Canker orange holdout (90 citra)', '100,0%'],
+  ['Wikimedia foto liar (16 citra, sanity check)', '81,25% (13/16)'],
 ];
 
 const PIPELINE = [
@@ -58,9 +54,9 @@ export const ModelDataPage: React.FC = () => {
           <p className="mt-4 text-sm sm:text-base text-white/85 leading-relaxed max-w-2xl">
             Seluruh angka di halaman ini diambil langsung dari artefak evaluasi model aktif{' '}
             <code className="font-mono-tech text-xs bg-white/15 px-1.5 py-0.5 rounded">
-              mobilenetv3small_external_green_v2
+              mobilenetv3small_revisi_green
             </code>
-            , termasuk hasil foto luar domain (Wikimedia) dan keterbatasan data.
+            , dilatih pada split anti-leakage ketat (`0` flip-leak) dan dievaluasi jujur termasuk foto luar domain (Wikimedia).
           </p>
         </div>
 
@@ -145,7 +141,7 @@ export const ModelDataPage: React.FC = () => {
               ))}
             </div>
             <p className="text-xs text-black/75 font-medium mt-3 leading-snug">
-              Support di kanan berasal dari test internal (918 citra). Kelas <strong>Apel Busuk</strong> memiliki support terkecil (n=26).
+              Support di kanan berasal dari test internal ketat (1.259 citra). Kelas <strong>Apel Busuk</strong> memiliki support terkecil (n=25).
             </p>
           </div>
         </div>
@@ -170,7 +166,7 @@ export const ModelDataPage: React.FC = () => {
               ))}
             </div>
             <p className="text-xs text-black/75 font-medium mt-3 leading-relaxed">
-              Catatan audit: Split internal v2 memisahkan klaster crop `dHash &lt;= 2`, tetapi audit lanjutan masih mencatat 3,92% mirror-flip dan 18,3% kemiripan embedding tinggi (`cos_sim &gt; 0,98`). Akurasi pada foto dunia nyata dengan latar kompleks lebih rendah (lihat Wikimedia 68,75%).
+              Catatan audit: Split internal revisi memisahkan klaster crop `dHash &lt;= 2` dan `flip_dHash &lt;= 2` (0 bocor mirror-flip). Audit embedding mencatat 173/1.259 frame sangat mirip (`cos_sim &gt; 0,98`), dengan akurasi subset bebas-bocor ketat tetap 98,62%. Akurasi pada foto dunia nyata dengan latar kompleks lebih rendah (Wikimedia 81,25% / 13 dari 16).
             </p>
           </div>
 

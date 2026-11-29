@@ -70,8 +70,12 @@ def build_grad_model(model: keras.Model) -> keras.Model:
 
     inputs = keras.Input(shape=(IMG_SIZE, IMG_SIZE, 3), name="gradcam_input")
     x = inputs
-    if any(layer.name == "prep" for layer in model.layers):
-        x = model.get_layer("prep")(x)
+    rescaling_layer = next(
+        (layer for layer in model.layers if isinstance(layer, keras.layers.Rescaling)),
+        None,
+    )
+    if rescaling_layer is not None:
+        x = rescaling_layer(x)
     feat = backbone_conv(x)
     if isinstance(feat, (list, tuple)):
         feat = feat[0]

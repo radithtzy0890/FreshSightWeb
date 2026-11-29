@@ -9,7 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = Path(
     os.environ.get(
         "MODEL_PATH",
-        BASE_DIR / "models" / "mobilenetv3small_external_green_v2.keras",
+        BASE_DIR / "models" / "mobilenetv3small_revisi_green.keras",
     )
 )
 
@@ -57,7 +57,7 @@ TTA_THRESHOLD = 0.80
 CONFIDENCE_RAGU_THRESHOLD = 0.60
 
 OOD_REF_PATH = Path(
-    os.environ.get("OOD_REF_PATH", BASE_DIR / "models" / "ood_reference_green_v2.npz")
+    os.environ.get("OOD_REF_PATH", BASE_DIR / "models" / "ood_reference_revisi_green.npz")
 )
 CLIP_VISION_PATH = Path(
     os.environ.get("CLIP_VISION_PATH", BASE_DIR / "models" / "mobileclip2_s0_vision.onnx")

@@ -253,7 +253,7 @@ export async function fetchPredictionFromApi(
     ex: json.explanation,
     ms: json.inference_ms || 0,
     src: 'api',
-    model: json.model?.name || 'mobilenetv3small_external_green_v2',
+    model: json.model?.name || 'mobilenetv3small_revisi_green',
     date: new Date().toISOString(),
   };
 }
