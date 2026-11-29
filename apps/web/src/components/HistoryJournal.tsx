@@ -414,7 +414,15 @@ export const HistoryJournal: React.FC<HistoryJournalProps> = ({
 
               {/* Left Column: Big Photo & Layer Mode Switcher */}
               <div className="lg:col-span-5 flex flex-col items-center">
-                <div className="relative w-full aspect-square rounded-2xl overflow-hidden border-3 border-black shadow-[6px_6px_0_#000000] bg-white flex items-center justify-center">
+                <div
+                  className="relative w-full max-h-[380px] rounded-2xl overflow-hidden border-3 border-black shadow-[6px_6px_0_#000000] bg-white flex items-center justify-center mx-auto"
+                  style={{
+                    aspectRatio:
+                      viewMode === 'asli' && detailItem.ar
+                        ? Math.min(1.4, Math.max(0.75, detailItem.ar))
+                        : 1,
+                  }}
+                >
                   <img
                     src={
                       viewMode === 'cam' && detailItem.cam

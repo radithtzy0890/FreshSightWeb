@@ -103,12 +103,19 @@ export const ResultsInspector: React.FC<ResultsInspectorProps> = ({ result }) =>
             </div>
 
             <div className="lg:col-span-5 flex flex-col items-center gap-5">
-              <div className="relative w-full max-w-[460px] aspect-[4/3] bg-[#F7F2E5] text-black rounded-3xl border-3 border-black shadow-[10px_10px_0_#000000] p-6 flex flex-col items-center justify-center">
+              <div className="relative w-full max-w-[460px] min-h-[340px] sm:min-h-[370px] bg-[#F7F2E5] text-black rounded-3xl border-3 border-black shadow-[10px_10px_0_#000000] p-6 flex flex-col items-center justify-center">
                 <div className="absolute -top-6 left-10 right-10 h-8 bg-[#EAE3D2] border-t-3 border-x-3 border-black rounded-t-2xl pointer-events-none" />
 
                 {result ? (
-                  <div className="relative w-full h-full flex flex-col items-center justify-center text-center">
-                    <div className="relative w-64 sm:w-72 h-44 sm:h-48 rounded-2xl overflow-hidden border-3 border-black shadow-[4px_4px_0_#000000] mb-3 bg-white flex items-center justify-center">
+                  <div className="relative w-full flex flex-col items-center justify-center text-center">
+                    <div
+                      className="relative w-full max-w-[240px] sm:max-w-[270px] max-h-[250px] rounded-2xl overflow-hidden border-2 border-black shadow-[4px_4px_0_#000000] mb-4 bg-white flex items-center justify-center"
+                      style={{
+                        aspectRatio: result.ar
+                          ? Math.min(1.45, Math.max(0.75, result.ar))
+                          : 1,
+                      }}
+                    >
                       <img
                         src={viewHeatmap && result.cam ? result.cam : result.img || ''}
                         alt="Spesimen hasil analisis"
@@ -149,7 +156,7 @@ export const ResultsInspector: React.FC<ResultsInspectorProps> = ({ result }) =>
 
                     <p className="font-mono-tech text-xs text-black/80 font-bold mt-2">
                       {verdict === 'tidak_terdeteksi'
-                        ? 'NON-TARGET / OOD'
+                        ? 'Di luar kelas apel, pisang, atau jeruk'
                         : `${result.fruit.toUpperCase()} • DEFEK: ${result.rasio || 0}%`}
                     </p>
                   </div>

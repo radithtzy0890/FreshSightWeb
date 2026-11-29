@@ -230,6 +230,17 @@ export const Hero: React.FC<HeroProps> = ({
       ? 'rgba(38, 38, 38, 0.35)'
       : specimen.auraColor;
 
+  const activeAr = result?.ar ?? 1;
+  const uploadFrameSizeClass = cameraActive
+    ? 'w-[300px] sm:w-[340px] h-[340px] sm:h-[380px] rounded-[135px] p-2.5'
+    : uploadedPhoto
+    ? activeAr < 0.88
+      ? 'w-[275px] sm:w-[305px] h-[345px] sm:h-[385px] rounded-[130px] p-2.5'
+      : activeAr > 1.18
+      ? 'w-[315px] sm:w-[370px] h-[270px] sm:h-[305px] rounded-[125px] p-2.5'
+      : 'w-[295px] sm:w-[340px] h-[305px] sm:h-[345px] rounded-[135px] p-2.5'
+    : 'w-[280px] sm:w-[320px] h-[380px] sm:h-[420px] rounded-[160px] p-5 sm:p-6';
+
   const handleClearUpload = () => {
     sound.play('click');
     setUploadedPhoto(null);
@@ -563,25 +574,25 @@ export const Hero: React.FC<HeroProps> = ({
               }}
             />
 
-            {/* Floating Orbit Accents */}
-            <div className="absolute -top-1 left-2 sm:-left-4 px-3 py-1 rounded-full bg-white border-2 border-black font-passata text-[10px] uppercase font-bold shadow-[2px_2px_0_#000] pointer-events-none animate-orbit-float z-20 hidden sm:flex items-center gap-1 select-none">
-              <span>✦</span>
-              <span>SCAN BUAH</span>
-            </div>
-            <div className="absolute -bottom-2 right-2 sm:-right-4 px-3 py-1 rounded-full bg-[#8DF947] border-2 border-black font-passata text-[10px] uppercase font-bold text-black shadow-[2px_2px_0_#000] pointer-events-none animate-orbit-float z-20 hidden sm:flex items-center gap-1 select-none">
-              <span>100% ALAMI</span>
-              <span>✦</span>
-            </div>
+            {/* Floating Orbit Accents (only on demo specimen pedestal) */}
+            {!uploadedPhoto && !cameraActive && (
+              <>
+                <div className="absolute -top-1 left-2 sm:-left-4 px-3 py-1 rounded-full bg-white border-2 border-black font-passata text-[10px] uppercase font-bold shadow-[2px_2px_0_#000] pointer-events-none animate-orbit-float z-20 hidden sm:flex items-center gap-1 select-none">
+                  <span>✦</span>
+                  <span>SCAN BUAH</span>
+                </div>
+                <div className="absolute -bottom-2 right-2 sm:-right-4 px-3 py-1 rounded-full bg-[#8DF947] border-2 border-black font-passata text-[10px] uppercase font-bold text-black shadow-[2px_2px_0_#000] pointer-events-none animate-orbit-float z-20 hidden sm:flex items-center gap-1 select-none">
+                  <span>100% ALAMI</span>
+                  <span>✦</span>
+                </div>
+              </>
+            )}
 
             <div
               ref={capsuleRef}
               onMouseMove={handleMouseMove}
               onMouseLeave={handleMouseLeave}
-              className={`relative max-w-[calc(100vw-2.5rem)] border-3 border-black shadow-[8px_8px_0_#000000] flex flex-col items-center justify-center p-4 sm:p-5 text-center cursor-pointer overflow-hidden group z-10 transition-all duration-500 ease-out ${
-                uploadedPhoto || cameraActive
-                  ? 'w-[300px] sm:w-[360px] h-[330px] sm:h-[370px] rounded-[135px]'
-                  : 'w-[280px] sm:w-[320px] h-[380px] sm:h-[420px] rounded-[160px] p-5 sm:p-6'
-              }`}
+              className={`relative max-w-[calc(100vw-2.5rem)] border-3 border-black shadow-[8px_8px_0_#000000] flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden group z-10 transition-all duration-500 ease-out ${uploadFrameSizeClass}`}
               style={{
                 backgroundColor: capsuleColor,
                 transform: `perspective(900px) rotateY(${mouseOffset.x * 12}deg) rotateX(${-mouseOffset.y * 12}deg)`,
@@ -681,7 +692,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               ) : uploadedPhoto ? (
                 <div
-                  className="relative w-full h-full rounded-[118px] overflow-hidden border-3 border-black bg-white"
+                  className="relative w-full h-full rounded-[122px] overflow-hidden border-2 border-black bg-white"
                   onClick={(e) => {
                     e.stopPropagation();
                     if (result?.cam && activeVerdict !== 'tidak_terdeteksi') {
@@ -695,65 +706,7 @@ export const Hero: React.FC<HeroProps> = ({
                     alt="Spesimen terunggah"
                     className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                   />
-                  <div className="pointer-events-none absolute inset-0 rounded-[118px] shadow-[inset_0_0_20px_rgba(0,0,0,0.1)]" />
-
-                  {activeVerdict && (
-                    <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
-                      <span
-                        className={`inline-flex items-center gap-1 px-3 py-1 rounded-full border-2 border-black font-passata text-[11px] uppercase font-bold shadow-[2px_2px_0_#000000] whitespace-nowrap ${
-                          activeVerdict === 'segar'
-                            ? 'bg-[#8DF947] text-black'
-                            : activeVerdict === 'busuk'
-                            ? 'bg-[#EB3322] text-white'
-                            : activeVerdict === 'tidak_terdeteksi'
-                            ? 'bg-neutral-800 text-white'
-                            : 'bg-[#FFC737] text-black'
-                        }`}
-                      >
-                        {showHeatmap && result?.cam
-                          ? 'GRAD-CAM'
-                          : activeVerdict === 'segar'
-                          ? `SEGAR • ${formatPercent(result?.conf ?? 0)}`
-                          : activeVerdict === 'busuk'
-                          ? `BUSUK • ${formatPercent(result?.conf ?? 0)}`
-                          : activeVerdict === 'tidak_terdeteksi'
-                          ? 'BUKAN TARGET'
-                          : `RAGU • ${formatPercent(result?.conf ?? 0)}`}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5">
-                    {result?.cam && activeVerdict !== 'tidak_terdeteksi' && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          sound.play('click');
-                          setShowHeatmap((prev) => !prev);
-                        }}
-                        className={`px-3 py-1.5 rounded-full border-2 border-black font-passata text-[11px] uppercase font-bold shadow-[2px_2px_0_#000000] cursor-pointer transition-transform hover:scale-105 active:scale-95 flex items-center gap-1 whitespace-nowrap ${
-                          showHeatmap ? 'bg-[#FFC737] text-black' : 'bg-white text-black hover:bg-[#FFF8E7]'
-                        }`}
-                        title="Lihat atau sembunyikan peta atensi Grad-CAM"
-                      >
-                        <Flame size={12} strokeWidth={2.5} />
-                        <span>{showHeatmap ? 'Asli' : 'Grad-CAM'}</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleClearUpload();
-                      }}
-                      className="p-1.5 rounded-full bg-black/85 text-white border-2 border-white/80 hover:bg-[#EB3322] hover:border-black cursor-pointer shadow-[2px_2px_0_#000000] transition-colors"
-                      aria-label="Hapus foto dan kembali ke spesimen"
-                      title="Ganti foto"
-                    >
-                      <X size={14} strokeWidth={2.5} />
-                    </button>
-                  </div>
+                  <div className="pointer-events-none absolute inset-0 rounded-[122px] shadow-[inset_0_0_18px_rgba(0,0,0,0.08)]" />
                 </div>
               ) : (
                 /* The Floating Specimen Plate (Photorealistic Fruit Display with Planet Oño 3D Bob & Breathe) */
@@ -805,6 +758,59 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               )}
             </div>
+
+            {/* Uploaded Photo Clean Controls Dock (Below capsule, never obscuring the fruit) */}
+            {uploadedPhoto && !cameraActive && (
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 z-20 animate-specimen-pop">
+                {activeVerdict && (
+                  <span
+                    className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border-2 border-black font-passata text-xs uppercase font-bold shadow-[2px_2px_0_#000000] whitespace-nowrap ${
+                      activeVerdict === 'segar'
+                        ? 'bg-[#8DF947] text-black'
+                        : activeVerdict === 'busuk'
+                        ? 'bg-[#EB3322] text-white'
+                        : activeVerdict === 'tidak_terdeteksi'
+                        ? 'bg-neutral-800 text-white'
+                        : 'bg-[#FFC737] text-black'
+                    }`}
+                  >
+                    {showHeatmap && result?.cam
+                      ? 'GRAD-CAM'
+                      : activeVerdict === 'segar'
+                      ? `SEGAR • ${formatPercent(result?.conf ?? 0)}`
+                      : activeVerdict === 'busuk'
+                      ? `BUSUK • ${formatPercent(result?.conf ?? 0)}`
+                      : activeVerdict === 'tidak_terdeteksi'
+                      ? 'BUKAN TARGET'
+                      : `RAGU • ${formatPercent(result?.conf ?? 0)}`}
+                  </span>
+                )}
+                {result?.cam && activeVerdict !== 'tidak_terdeteksi' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.play('click');
+                      setShowHeatmap((prev) => !prev);
+                    }}
+                    className={`px-3.5 py-1.5 rounded-full border-2 border-black font-passata text-xs uppercase font-bold shadow-[2px_2px_0_#000000] cursor-pointer transition-transform hover:scale-105 active:scale-95 flex items-center gap-1 whitespace-nowrap ${
+                      showHeatmap ? 'bg-[#FFC737] text-black' : 'bg-white text-black hover:bg-[#FFF8E7]'
+                    }`}
+                  >
+                    <Flame size={13} strokeWidth={2.5} />
+                    <span>{showHeatmap ? 'Citra Asli' : 'Grad-CAM'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleClearUpload}
+                  className="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#EB3322] hover:text-white text-black border-2 border-black cursor-pointer shadow-[2px_2px_0_#000000] font-passata text-xs uppercase font-bold transition-colors active:scale-95 flex items-center gap-1 whitespace-nowrap"
+                  aria-label="Hapus foto dan kembali ke spesimen"
+                >
+                  <X size={13} strokeWidth={2.5} />
+                  <span>Ganti Foto</span>
+                </button>
+              </div>
+            )}
 
             {/* Camera Error Message */}
             {cameraError && (

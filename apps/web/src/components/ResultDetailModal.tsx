@@ -101,7 +101,15 @@ export const ResultDetailModal: React.FC<ResultDetailModalProps> = ({ result, on
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pt-8 sm:pt-0">
           <div className="lg:col-span-5">
-            <div className="relative w-full aspect-square rounded-2xl overflow-hidden border-3 border-black shadow-[5px_5px_0_#000000] bg-white flex items-center justify-center">
+            <div
+              className="relative w-full max-h-[380px] rounded-2xl overflow-hidden border-3 border-black shadow-[5px_5px_0_#000000] bg-white flex items-center justify-center mx-auto"
+              style={{
+                aspectRatio:
+                  viewMode === 'asli' && result.ar
+                    ? Math.min(1.4, Math.max(0.75, result.ar))
+                    : 1,
+              }}
+            >
               <img
                 src={image}
                 alt={`Spesimen ${fruitName}`}
