@@ -26,6 +26,11 @@
 
 *, *::before, *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a, select, input {
+  touch-action: manipulation;
 }
 
 /* ── Accessible Focus & Scroll Progress ── */

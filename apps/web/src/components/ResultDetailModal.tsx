@@ -10,7 +10,6 @@ import {
   getExplanationText,
   resolveVerdict,
 } from '../services/cvEngine';
-import { downloadSummaryPdf } from '../services/pdfReport';
 import { sound } from '../services/soundEngine';
 
 interface ResultDetailModalProps {
@@ -68,6 +67,7 @@ export const ResultDetailModal: React.FC<ResultDetailModalProps> = ({ result, on
     sound.play('click');
     setExportingPdf(true);
     try {
+      const { downloadSummaryPdf } = await import('../services/pdfReport');
       await downloadSummaryPdf(result);
     } finally {
       setExportingPdf(false);

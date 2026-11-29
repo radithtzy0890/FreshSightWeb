@@ -36,8 +36,8 @@ async function analyzeFile(file: File) {
   if (file.size === 0) {
     throw new Error('Berkas gambar kosong.');
   }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    throw new Error('Ukuran berkas gambar melebihi batas maksimum 10 MB.');
+  if (file.size > MAX_UPLOAD_BYTES * 2) {
+    throw new Error('Ukuran berkas gambar terlalu besar (maksimum 20 MB).');
   }
   if (file.type && !file.type.startsWith('image/')) {
     throw new Error('Berkas yang dipilih bukan format gambar yang didukung.');
@@ -47,10 +47,14 @@ async function analyzeFile(file: File) {
 
   try {
     const img = await loadImageElement(url);
+    const shouldCompressForUpload =
+      Math.max(img.naturalWidth, img.naturalHeight) > 1280 || file.size > 1.5 * 1024 * 1024;
+    const uploadUrl = shouldCompressForUpload ? imageToDataUrl(img, 1280, 0.9) : url;
+
     try {
       const result = await fetchPredictionFromApi(API_BASE, img, {
-        url,
-        name: file.name,
+        url: uploadUrl,
+        name: file.name.replace(/\.[^.]+$/, '.jpg'),
       });
       const photo = imageToDataUrl(img, 900, 0.82);
       const thumb = imageToDataUrl(img, 320, 0.8);
@@ -59,7 +63,7 @@ async function analyzeFile(file: File) {
       if (API_BASE) {
         const msg =
           apiErr instanceof TypeError
-            ? `Backend AI (${API_BASE}) tidak aktif. Jalankan uvicorn app:app --host 127.0.0.1 --port 8001 di folder backend.`
+            ? `Backend AI (${API_BASE}) tidak aktif. Pastikan server backend berjalan.`
             : apiErr instanceof Error
             ? apiErr.message
             : 'Gagal menghubungi backend AI.';
@@ -188,7 +192,9 @@ export const Hero: React.FC<HeroProps> = ({
   const streamRef = useRef<MediaStream | null>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!capsuleRef.current) return;
+    if (!capsuleRef.current || (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches)) {
+      return;
+    }
     const rect = capsuleRef.current.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
@@ -283,7 +289,7 @@ export const Hero: React.FC<HeroProps> = ({
       setShowHeatmap(false);
       onAnalysisComplete(analysis);
       if (analysis.verdict === 'tidak_terdeteksi') {
-        showToast('Objek buah tidak terdeteksi pada foto.', 'error');
+        showToast('Objek di luar target apel, pisang, atau jeruk.', 'error');
       } else {
         showToast('Foto buah berhasil dianalisis.', 'success');
       }
@@ -313,9 +319,7 @@ export const Hero: React.FC<HeroProps> = ({
     const targetFacing = overrideFacing || facingMode;
 
     if (!navigator?.mediaDevices?.getUserMedia) {
-      const msg = 'Peramban tidak mendukung live stream WebRTC langsung. Silakan gunakan tombol "Kamera HP / Perangkat".';
-      setCameraError(msg);
-      showToast(msg, 'error');
+      showToast('Membuka kamera perangkat langsung...', 'default');
       nativeCameraInputRef.current?.click();
       return;
     }
@@ -426,7 +430,7 @@ export const Hero: React.FC<HeroProps> = ({
   }, [stopCamera]);
 
   return (
-    <section id="section-hero" className="pt-28 pb-16 min-h-[92vh] w-full bg-[#FFC737] flex items-center justify-center relative overflow-x-clip overflow-y-hidden">
+    <section id="section-hero" className="pt-28 pb-16 min-h-[92dvh] w-full bg-[#FFC737] flex items-center justify-center relative overflow-x-clip overflow-y-hidden">
 
       {/* Floating Sparkles (Planet Oño Authentic Interactive Twinkle) */}
       <div className="absolute top-28 left-[22%] text-2xl select-none pointer-events-none animate-ono-twinkle text-white drop-shadow-[0_2px_2px_#000]">✦</div>
@@ -484,7 +488,7 @@ export const Hero: React.FC<HeroProps> = ({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/*"
                 className="sr-only"
                 onChange={handleFileChange}
               />
@@ -573,7 +577,7 @@ export const Hero: React.FC<HeroProps> = ({
               ref={capsuleRef}
               onMouseMove={handleMouseMove}
               onMouseLeave={handleMouseLeave}
-              className={`relative border-3 border-black shadow-[8px_8px_0_#000000] flex flex-col items-center justify-center p-4 sm:p-5 text-center cursor-pointer overflow-hidden group z-10 transition-all duration-500 ease-out ${
+              className={`relative max-w-[calc(100vw-2.5rem)] border-3 border-black shadow-[8px_8px_0_#000000] flex flex-col items-center justify-center p-4 sm:p-5 text-center cursor-pointer overflow-hidden group z-10 transition-all duration-500 ease-out ${
                 uploadedPhoto || cameraActive
                   ? 'w-[300px] sm:w-[360px] h-[330px] sm:h-[370px] rounded-[135px]'
                   : 'w-[280px] sm:w-[320px] h-[380px] sm:h-[420px] rounded-[160px] p-5 sm:p-6'

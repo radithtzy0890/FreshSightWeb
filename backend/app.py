@@ -875,17 +875,32 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="FreshSight API", version="1.2.0", lifespan=lifespan)
 
+_extra_origins = [
+    origin.strip()
+    for origin in os.environ.get("CORS_ALLOW_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:4173",
+        "http://127.0.0.1:4173",
         "http://localhost:8000",
         "http://127.0.0.1:8000",
         "http://freshsightweb.test",
+        *_extra_origins,
     ],
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1|freshsightweb\.test)(:\d+)?$",
-    allow_credentials=True,
+    allow_origin_regex=(
+        r"^https?://("
+        r"localhost|127\.0\.0\.1|freshsightweb\.test|"
+        r"192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+|"
+        r"[a-zA-Z0-9-]+\.(vercel\.app|netlify\.app|pages\.dev|trycloudflare\.com|hf\.space|onrender\.com|up\.railway\.app)"
+        r")(:\d+)?$"
+    ),
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )

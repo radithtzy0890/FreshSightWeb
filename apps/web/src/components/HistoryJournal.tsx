@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Maximize2, Trash2, X, Search, FileText, Copy, RotateCcw, Check, Sparkles } from 'lucide-react';
+import { Maximize2, Trash2, X, Search, FileText, Copy, RotateCcw, Check, Archive } from 'lucide-react';
 import { AnalysisResult, Verdict } from '../types';
 import {
   FRUIT_NAMES,
@@ -9,7 +9,6 @@ import {
   MODEL_LABELS,
   resolveVerdict,
 } from '../services/cvEngine';
-import { downloadSummaryPdf } from '../services/pdfReport';
 import { sound } from '../services/soundEngine';
 
 interface HistoryJournalProps {
@@ -111,6 +110,7 @@ export const HistoryJournal: React.FC<HistoryJournalProps> = ({
     sound.play('click');
     setExportingPdf(true);
     try {
+      const { downloadSummaryPdf } = await import('../services/pdfReport');
       await downloadSummaryPdf(item);
     } finally {
       setExportingPdf(false);
@@ -128,7 +128,7 @@ export const HistoryJournal: React.FC<HistoryJournalProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 text-xs font-mono-tech uppercase tracking-widest text-[#8DF947]">
-              <Sparkles size={14} />
+              <Archive size={14} />
               <span>Arsip Pemeriksaan</span>
             </div>
             <h3 className="font-passata text-3xl sm:text-4xl uppercase tracking-wide text-white">
