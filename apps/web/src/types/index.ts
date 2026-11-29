@@ -6,6 +6,7 @@ export interface QualityCheck {
   light: 'ok' | 'dark' | 'glare';
   focus: 'ok' | 'blur';
   distance: 'ok' | 'far';
+  warnings?: string[];
 }
 
 export interface AnalysisResult {

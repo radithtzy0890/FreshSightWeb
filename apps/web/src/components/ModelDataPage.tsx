@@ -3,40 +3,38 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, BarChart3, Cpu, Database, Layers, ShieldCheck, Zap } from 'lucide-react';
 
 const METRICS = [
-  { label: 'Test set asli', value: '98,69%', note: '918 citra, Macro-F1 0,9805' },
-  { label: 'Green orange', value: '99,83%', note: '600 holdout, kelas fresh_orange' },
-  { label: 'AFQC Apple Holdout', value: '96,41%', note: 'Fresh 98,09% / Rotten 94,74% (418 citra)' },
-  { label: 'Banana overripe', value: '100%', note: '239 citra eksternal rotten_banana' },
+  { label: 'Test internal ketat (1.259)', value: '98,73%', note: 'Macro-F1 0,9669 · 16 error (0 flip-leak)' },
+  { label: 'Eksternal kanonik (344)', value: '97,38%', note: 'Macro-F1 0,9733 · 9 error (apel & pisang)' },
+  { label: 'Jeruk eksternal (540)', value: '100,0%', note: 'Holdout 5 folder (hijau, segar, busuk, cacat)' },
+  { label: 'Foto liar Wikimedia (16)', value: '81,25%', note: '13/16 benar (naik dari 11/16 pada v2)' },
 ];
 
 const CLASSES = [
-  { name: 'fresh_apple', label: 'Apel segar', support: 237 },
-  { name: 'rotten_apple', label: 'Apel busuk', support: 26 },
-  { name: 'fresh_banana', label: 'Pisang segar', support: 316 },
-  { name: 'rotten_banana', label: 'Pisang busuk', support: 113 },
-  { name: 'fresh_orange', label: 'Jeruk segar', support: 177 },
-  { name: 'rotten_orange', label: 'Jeruk busuk', support: 49 },
+  { name: 'fresh_apple', label: 'Apel segar', support: 368 },
+  { name: 'rotten_apple', label: 'Apel busuk', support: 25 },
+  { name: 'fresh_banana', label: 'Pisang segar', support: 339 },
+  { name: 'rotten_banana', label: 'Pisang busuk', support: 193 },
+  { name: 'fresh_orange', label: 'Jeruk segar', support: 289 },
+  { name: 'rotten_orange', label: 'Jeruk busuk', support: 45 },
 ];
 
 const EVALUATION = [
-  ['Test asli (918 citra, 6 kelas)', '98,69%'],
-  ['Green orange (600 holdout)', '99,83%'],
-  ['Fresh orange eksternal (200 holdout)', '94,00%'],
-  ['Rotten orange eksternal (200 holdout)', '100%'],
-  ['Blackspot orange (200 holdout)', '100%'],
-  ['Canker orange (200 holdout)', '98,00%'],
-  ['AFQC apple fresh holdout (209 citra)', '98,09%'],
-  ['AFQC apple rotten holdout (209 citra)', '94,74%'],
-  ['AFQC test independen (232 citra)', '93,97%'],
-  ['Banana overripe holdout (239 citra)', '100%'],
+  ['Test internal ketat (1.259 citra, 0 flip-leak)', '98,73%'],
+  ['Test eksternal kanonik (344 citra, 3 kelas hadir)', '97,38%'],
+  ['Green orange holdout (180 citra)', '100,0%'],
+  ['Fresh orange eksternal holdout (90 citra)', '100,0%'],
+  ['Rotten orange eksternal holdout (90 citra)', '100,0%'],
+  ['Blackspot orange holdout (90 citra)', '100,0%'],
+  ['Canker orange holdout (90 citra)', '100,0%'],
+  ['Wikimedia foto liar (16 citra, sanity check)', '81,25% (13/16)'],
 ];
 
 const PIPELINE = [
-  { title: 'Input 224×224×3', desc: 'RGB, skala 0–1' },
-  { title: 'Rescaling(2, −1)', desc: 'Normalisasi ke [-1, 1]' },
-  { title: 'MobileNetV3Small', desc: 'Feature map 7×7×576' },
-  { title: 'Global Average Pool', desc: 'Vektor 576 dimensi' },
-  { title: 'Dense 6 + Softmax', desc: 'Probabilitas 6 kelas' },
+  { title: 'Input 224×224×3', desc: 'RGB [0, 1], koreksi EXIF & resize bilinear' },
+  { title: 'Rescaling(2, −1)', desc: 'Normalisasi internal ke rentang [-1, 1]' },
+  { title: 'MobileNetV3Small', desc: 'Ekstraksi fitur 7×7×576 (ImageNet + fine-tune)' },
+  { title: 'Global Average Pool', desc: 'Vektor fitur 576 dimensi (+ OOD MobileCLIP2)' },
+  { title: 'Dense 6 + Softmax', desc: 'Probabilitas 6 kelas kesegaran buah' },
 ];
 
 export const ModelDataPage: React.FC = () => {
@@ -52,9 +50,11 @@ export const ModelDataPage: React.FC = () => {
             MODEL &amp; DATA
           </h1>
           <p className="mt-4 text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
-            MobileNetV3Small dengan head enam kelas, dievaluasi pada test asli, holdout
-            green orange, dan data eksternal. Semua angka di bawah berasal dari model yang
-            sedang dipakai aplikasi ini.
+            Seluruh angka di halaman ini diambil langsung dari artefak evaluasi model aktif{' '}
+            <code className="font-mono-tech text-xs bg-white/15 px-1.5 py-0.5 rounded">
+              mobilenetv3small_revisi_green
+            </code>
+            , dilatih pada split anti-leakage ketat (0 flip-leak) dan dievaluasi jujur termasuk foto luar domain.
           </p>
         </div>
 
@@ -139,7 +139,7 @@ export const ModelDataPage: React.FC = () => {
               ))}
             </div>
             <p className="text-[10px] text-black/55 font-semibold mt-3">
-              Jumlah di kanan adalah support pada test asli (total 918 citra).
+              Support di kanan berasal dari test internal ketat (1.259 citra). Kelas Apel Busuk memiliki support terkecil (n=25).
             </p>
           </div>
         </div>
@@ -162,7 +162,8 @@ export const ModelDataPage: React.FC = () => {
               ))}
             </div>
             <p className="text-[10px] text-black/55 font-semibold mt-3">
-              Split test asli memakai klaster near-duplicate dHash agar tidak bocor ke train.
+              Catatan audit: Split internal revisi memisahkan klaster crop dHash &le; 2 dan flip_dHash &le; 2 (0 bocor mirror-flip).
+              Audit embedding mencatat 173/1.259 frame sangat mirip (cos_sim &gt; 0,98), dengan akurasi subset bebas-bocor ketat 98,62%.
             </p>
           </div>
 
@@ -173,25 +174,25 @@ export const ModelDataPage: React.FC = () => {
                 <h2 className="font-passata text-2xl uppercase font-bold">Dataset</h2>
               </div>
               <ul className="space-y-1.5 text-xs font-medium text-black/75 list-disc pl-4">
-                <li>Dataset utama Pascal VOC: 3.093 citra, 6.977 anotasi objek buah.</li>
+                <li>Dataset internal Pascal VOC: 3.093 citra unik, 6.977 crop buah.</li>
                 <li>AFQC apple: 2.320 citra apel segar dan busuk.</li>
                 <li>Banana overripe: 1.195 citra pisang terlalu matang.</li>
-                <li>Orange external: 3.000 green orange + citra cacat (blackspot, canker, rotten).</li>
-                <li>Split per klaster crop dan near-duplicate, bukan per gambar tunggal.</li>
+                <li>Mendeley / Orange external: jeruk hijau, segar, busuk, blackspot, dan canker.</li>
+                <li>Foto liar Wikimedia: 16 citra uji silang non-dataset (13/16 benar).</li>
               </ul>
             </div>
 
             <div className="bg-[#F7F2E5] text-black rounded-3xl border-3 border-black shadow-[6px_6px_0_#000000] p-6">
               <div className="flex items-center gap-2 mb-3">
                 <Zap size={18} className="text-[#1E6B3E]" />
-                <h2 className="font-passata text-2xl uppercase font-bold">Explainability</h2>
+                <h2 className="font-passata text-2xl uppercase font-bold">Keterbatasan &amp; Explainability</h2>
               </div>
               <ul className="space-y-1.5 text-xs font-medium text-black/75 list-disc pl-4">
-                <li>Grad-CAM pada feature map terakhir menunjukkan area yang memengaruhi vonis.</li>
-                <li>Mask defek mengukur rasio bercak, jumlah, lokasi, jarak warna, dan tekstur.</li>
-                <li>Vonis RAGU jika keyakinan model di bawah 60%.</li>
+                <li>Model hanya memprediksi 6 kelas buah; analisis bercak/tekstur dihitung oleh OpenCV.</li>
+                <li>Gerbang OOD ganda (MobileCLIP2 + jarak embedding) menolak objek non-buah.</li>
+                <li>Status RAGU aktif jika keyakinan &lt; 60%, multi-buah, atau foto buram/gelap pada keyakinan rendah.</li>
                 <li>TTA adaptif (flip + center-crop) aktif saat keyakinan awal di bawah 80%.</li>
-                <li>Buah yang dipotong atau komposisinya tidak umum masih bisa menjadi domain shift.</li>
+                <li>Hanya menilai tampilan visual kulit luar, bukan jaminan keamanan pangan.</li>
               </ul>
             </div>
           </div>
